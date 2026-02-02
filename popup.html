@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chaddy Bot</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+      width: 360px;
+      background: #0a0a0a;
+      color: #fafafa;
+    }
+
+    /* Header */
+    .header {
+      padding: 20px;
+      border-bottom: 1px solid #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: #1a1a1a;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+
+    .status-dot.active {
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      padding: 0 20px;
+      border-bottom: 1px solid #1a1a1a;
+    }
+
+    .tab {
+      padding: 14px 0;
+      margin-right: 24px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #666;
+      background: none;
+      border: none;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .tab.active {
+      color: #fafafa;
+    }
+
+    .tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #fafafa;
+    }
+
+    .tab:hover {
+      color: #fafafa;
+    }
+
+    /* Content */
+    .content {
+      display: none;
+      padding: 20px;
+      max-height: 450px;
+      overflow-y: auto;
+    }
+
+    .content.active {
+      display: block;
+    }
+
+    /* Power Button */
+    .power-section {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .power-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px solid #222;
+      background: #111;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .power-btn:hover {
+      border-color: #333;
+      background: #1a1a1a;
+    }
+
+    .power-btn.active {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.1);
+    }
+
+    .power-btn svg {
+      width: 28px;
+      height: 28px;
+      color: #666;
+    }
+
+    .power-btn.active svg {
+      color: #22c55e;
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat {
+      text-align: center;
+      padding: 16px 8px;
+      background: #111;
+      border-radius: 12px;
+      border: 1px solid #1a1a1a;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 600;
+      color: #fafafa;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Progress */
+    .progress-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .progress-card {
+      padding: 14px;
+      background: #111;
+      border-radius: 12px;
+      border: 1px solid #1a1a1a;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .progress-label {
+      font-size: 11px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .progress-value {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: #1a1a1a;
+      border-radius: 2px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #fafafa;
+      border-radius: 2px;
+      transition: width 0.3s;
+    }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: #fafafa;
+      color: #0a0a0a;
+    }
+
+    .btn-primary:hover {
+      background: #e5e5e5;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: #888;
+      border: 1px solid #222;
+    }
+
+    .btn-ghost:hover {
+      background: #111;
+      color: #fafafa;
+      border-color: #333;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: #ef4444;
+      border: 1px solid #2a1a1a;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    /* Tweet Preview */
+    .tweet-preview {
+      padding: 14px;
+      background: #111;
+      border: 1px solid #1a1a1a;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #ccc;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    /* Settings */
+    .section {
+      margin-bottom: 24px;
+    }
+
+    .section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .setting-card {
+      background: #111;
+      border: 1px solid #1a1a1a;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .setting-row {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1a1a1a;
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-label {
+      font-size: 13px;
+      color: #ccc;
+    }
+
+    .setting-value {
+      font-size: 13px;
+      font-weight: 500;
+      color: #fafafa;
+    }
+
+    /* Inputs */
+    input[type="number"],
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0a0a0a;
+      border: 1px solid #222;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #fafafa;
+      transition: border-color 0.15s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #444;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0a0a0a;
+      border: 1px solid #222;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #fafafa;
+      min-height: 80px;
+      resize: vertical;
+      font-family: inherit;
+      line-height: 1.5;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #444;
+    }
+
+    /* Select */
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0a0a0a;
+      border: 1px solid #222;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #fafafa;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23666' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: #444;
+    }
+
+    select option {
+      background: #111;
+    }
+
+    /* Toggle */
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #222;
+      border-radius: 24px;
+      transition: 0.2s;
+    }
+
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #666;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    input:checked + .toggle-slider {
+      background: #22c55e;
+    }
+
+    input:checked + .toggle-slider:before {
+      background: #fafafa;
+      transform: translateX(20px);
+    }
+
+    /* Range Slider */
+    .range-container {
+      padding: 14px 16px;
+      border-bottom: 1px solid #1a1a1a;
+    }
+
+    .range-container:last-child {
+      border-bottom: none;
+    }
+
+    .range-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .range-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fafafa;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 4px;
+      background: #222;
+      border-radius: 2px;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #fafafa;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    /* Radio */
+    .radio-group {
+      padding: 4px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+
+    .radio-option:hover {
+      background: #1a1a1a;
+    }
+
+    .radio-option input {
+      width: 16px;
+      height: 16px;
+      accent-color: #fafafa;
+    }
+
+    .radio-option span {
+      font-size: 13px;
+      color: #ccc;
+    }
+
+    /* Prompt Section */
+    .prompt-section {
+      padding: 16px;
+      border-bottom: 1px solid #1a1a1a;
+    }
+
+    .prompt-section:last-child {
+      border-bottom: none;
+    }
+
+    .prompt-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #888;
+      margin-bottom: 8px;
+    }
+
+    /* API Key */
+    .api-key-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .api-key-row input {
+      flex: 1;
+    }
+
+    .eye-btn {
+      padding: 12px;
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 8px;
+      cursor: pointer;
+      color: #666;
+      display: flex;
+      align-items: center;
+    }
+
+    .eye-btn:hover {
+      background: #1a1a1a;
+      color: #fafafa;
+    }
+
+    .api-link {
+      font-size: 11px;
+      color: #666;
+      margin-top: 8px;
+    }
+
+    .api-link a {
+      color: #888;
+      text-decoration: none;
+    }
+
+    .api-link a:hover {
+      color: #fafafa;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #fafafa;
+      color: #0a0a0a;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 3px;
+    }
+
+    /* Small input */
+    .small-input {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .small-input input {
+      width: 80px;
+      text-align: center;
+    }
+
+    .small-input span {
+      font-size: 12px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="Chaddy">
+      <h1>Chaddy Bot</h1>
+    </div>
+    <div class="status-pill">
+      <span class="status-dot" id="status-indicator"></span>
+      <span id="status-text">Offline</span>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="main">Dashboard</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="main-tab" class="content active">
+    <!-- Power Button -->
+    <div class="power-section">
+      <button class="power-btn" id="toggle-bot">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value" id="collected-count">0</div>
+        <div class="stat-label">Collected</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="analyzed-count">0</div>
+        <div class="stat-label">Analyzed</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="responded-count">0</div>
+        <div class="stat-label">Replied</div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-cards">
+      <div class="progress-card">
+        <div class="progress-header">
+          <span class="progress-label">Session</span>
+          <span class="progress-value"><span id="session-replies-count">0</span>/<span id="session-replies-limit">20</span></span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="session-progress" style="width: 0%"></div>
+        </div>
+      </div>
+      <div class="progress-card">
+        <div class="progress-header">
+          <span class="progress-label">Daily</span>
+          <span class="progress-value"><span id="daily-replies-count">0</span>/<span id="daily-replies-limit">50</span></span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="daily-progress" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Follows -->
+    <div class="progress-cards" style="grid-template-columns: 1fr; margin-bottom: 24px;">
+      <div class="progress-card">
+        <div class="progress-header">
+          <span class="progress-label">Follows</span>
+          <span class="progress-value" id="follow-count">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button class="btn btn-primary" id="generate-tweet">Generate & Post Tweet</button>
+      <div class="tweet-preview" id="tweet-preview"></div>
+      <button class="btn btn-ghost" id="post-tweet" style="display: none;">Repost Tweet</button>
+      <button class="btn btn-danger" id="reset-session">Reset Session</button>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div id="settings-tab" class="content">
+    <!-- AI Provider -->
+    <div class="section">
+      <div class="section-title">AI Provider</div>
+      <div class="setting-card">
+        <div class="setting-row">
+          <span class="setting-label">Provider</span>
+        </div>
+        <div style="padding: 0 16px 14px;">
+          <select id="aiProvider">
+            <option value="openai">OpenAI (GPT)</option>
+            <option value="anthropic">Anthropic (Claude)</option>
+            <option value="google">Google (Gemini)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Model</span>
+        </div>
+        <div style="padding: 0 16px 14px;">
+          <select id="aiModel">
+            <option value="gpt-4o-mini">GPT-4o Mini</option>
+            <option value="gpt-4o">GPT-4o</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">API Key</span>
+        </div>
+        <div style="padding: 0 16px 14px;">
+          <div class="api-key-row">
+            <input type="password" id="apiKey" placeholder="Enter your API key">
+            <button class="eye-btn" id="toggleApiKey">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="api-link" id="apiKeyNote">Get key from <a href="https://platform.openai.com/api-keys" target="_blank">OpenAI Dashboard</a></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Limits -->
+    <div class="section">
+      <div class="section-title">Limits</div>
+      <div class="setting-card">
+        <div class="range-container">
+          <div class="range-header">
+            <span class="setting-label">Replies per Session</span>
+            <span class="range-value" id="maxRepliesPerSession-value">20</span>
+          </div>
+          <input type="range" id="maxRepliesPerSession" min="1" max="50" value="20">
+        </div>
+        <div class="range-container">
+          <div class="range-header">
+            <span class="setting-label">Replies per Day</span>
+            <span class="range-value" id="maxRepliesPerDay-value">50</span>
+          </div>
+          <input type="range" id="maxRepliesPerDay" min="1" max="200" value="50">
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">API Cooldown</span>
+          <div class="small-input">
+            <input type="number" id="apiCooldownSeconds" min="1" max="60" value="5">
+            <span>sec</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reply Mode -->
+    <div class="section">
+      <div class="section-title">Reply Mode</div>
+      <div class="setting-card">
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" id="replyModeAi" name="replyMode" value="ai" checked>
+            <span>Let AI decide</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" id="replyModeAll" name="replyMode" value="all">
+            <span>Reply to everything</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="section">
+      <div class="section-title">Filters</div>
+      <div class="setting-card">
+        <div class="setting-row">
+          <span class="setting-label">Reply to replies</span>
+          <label class="toggle">
+            <input type="checkbox" id="replyToReplies">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Only verified (replies)</span>
+          <label class="toggle">
+            <input type="checkbox" id="onlyVerifiedForReplies">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Follow -->
+    <div class="section">
+      <div class="section-title">Auto Follow</div>
+      <div class="setting-card">
+        <div class="setting-row">
+          <span class="setting-label">Enable auto follow</span>
+          <label class="toggle">
+            <input type="checkbox" id="autoFollowEnabled" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Only verified</span>
+          <label class="toggle">
+            <input type="checkbox" id="onlyVerifiedForFollow">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Min followers</span>
+          <div class="small-input">
+            <input type="number" id="minFollowers" min="0" value="100">
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Min mutuals</span>
+          <div class="small-input">
+            <input type="number" id="minMutualFollowers" min="0" value="5">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Like -->
+    <div class="section">
+      <div class="section-title">Like Behavior</div>
+      <div class="setting-card">
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" id="likeAll" name="likeOption" value="all" checked>
+            <span>Like all tweets</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" id="likeReplied" name="likeOption" value="replied">
+            <span>Only like replied tweets</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" id="likeNone" name="likeOption" value="none">
+            <span>Don't like any</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prompts -->
+    <div class="section">
+      <div class="section-title">AI Prompts</div>
+      <div class="setting-card">
+        <div class="prompt-section">
+          <div class="prompt-label">Analysis Prompt</div>
+          <textarea id="analysisPrompt">you are a solana degen whos been in crypto since 2021. decide if this tweet deserves a reply. say YES to: alpha, market takes, project discussions, genuine questions, good memes. say NO to: giveaways, engagement bait, obvious shills, generic motivational posts, asking for follows/likes. be picky - only reply if a real trader would actually engage.</textarea>
+        </div>
+        <div class="prompt-section">
+          <div class="prompt-label">Reply Prompt</div>
+          <textarea id="replyPrompt">you are a crypto twitter user who trades memecoins. write a genuine reply to this tweet. be natural and conversational - sometimes agree, sometimes ask questions, sometimes joke, sometimes share your opinion. vary your style - not every reply needs slang. just be real. NEVER use emojis. NEVER act surprised or shocked. no periods at end, lowercase, under 140 chars.</textarea>
+        </div>
+        <div class="prompt-section">
+          <div class="prompt-label">Tweet Prompt</div>
+          <textarea id="sessionTweetPrompt">you are a solana degen. write an original tweet about one of these: a hot take on crypto/market, something funny about degen life, an observation about ct (crypto twitter), memecoin culture. rules: all lowercase, no periods, no hashtags, under 200 chars. NEVER use emojis. NEVER act surprised or shocked. sound authentic not like a bot. use slang naturally when it fits.</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save -->
+    <div class="actions" style="margin-top: 8px;">
+      <button class="btn btn-primary" id="save-settings">Save Settings</button>
+      <button class="btn btn-ghost" id="reset-settings">Reset to Defaults</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="status"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# Node.js bağımlılıkları
+node_modules/
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# Chrome extension dosyaları
+*.crx
+*.pem
+*.zip
+
+# Geçici dosyalar ve önbellekler
+.DS_Store
+.cache/
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Chrome extension local storage
+.chrome-storage/
+
+# OpenAI API ile ilgili gizli dosyalar ve API anahtarı
+.env
+api-key.json
+config-secrets.js
+
+# Log dosyaları
+*.log
+logs/
+
+# Build ve dağıtım klasörleri
+dist/
+build/
