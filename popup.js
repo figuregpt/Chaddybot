@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', function() {
       { value: 'claude-3-opus-20240229', label: 'Claude 3 Opus (Most Powerful)' }
     ],
     google: [
-      { value: 'gemini-2.0-flash-exp', label: 'Gemini 2.0 Flash (Fast & Cheap)' },
+      { value: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash (Fast & Cheap)' },
       { value: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash (Fastest)' },
       { value: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro (Best Quality)' }
     ]
